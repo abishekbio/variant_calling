@@ -203,6 +203,80 @@ Human whole-genome data are computationally and storage intensive. The reference
 
 The included defaults (`THREADS=2`, `JAVA_MEM=3g`) are conservative starting points, not guaranteed performance settings. Monitor memory and disk usage.
 
+## VEP annotation and CSV reporting
+
+After variant calling and filtering, annotate the filtered VCF with Ensembl Variant Effect Predictor (VEP). The example below reflects the local GRCh38 workflow used for this project. Update the input and output filenames to match your actual files.
+
+### 1. Run Ensembl VEP
+
+Example command (run from the VEP installation directory):
+
+```bash
+./vep \
+  -i analysis-ready-snps-filteredGT.vcf \
+  -o vep_annotated_snp.txt \
+  --cache \
+  --offline \
+  --assembly GRCh38 \
+  --everything \
+  --force_overwrite
+```
+
+This run used the VEP 116 cache for GRCh38. Confirm that the installed cache assembly and version match the reference used for alignment and variant calling.
+
+### 2. Convert VEP tab output to CSV
+
+This project includes a Python utility that converts VEP's tab-delimited output into a spreadsheet-friendly CSV. It preserves the standard VEP columns and expands key/value annotations in the `Extra` column (for example, `IMPACT`, `SYMBOL`, `CANONICAL`, `MANE_SELECT`, `gnomADg_AF`, `MAX_AF`, and other fields) into separate columns.
+
+From the repository root:
+
+```bash
+python3 scripts/06_vep_to_csv.py \
+  --input /path/to/vep_annotated_snp.txt \
+  --output results/vep_complete_annotation.csv
+```
+
+If the VEP output file is in the current directory and has the default name, this shorter command is sufficient:
+
+```bash
+python3 scripts/06_vep_to_csv.py
+```
+
+The script uses only the Python standard library; no additional packages are required.
+
+### 3. Review the annotation table
+
+Useful columns include (availability depends on the VEP output and annotation sources):
+
+| Field | Description |
+|---|---|
+| `Uploaded_variation`, `Location`, `Allele` | Variant identifier, genomic position and allele |
+| `Gene`, `Feature`, `Feature_type` | Ensembl gene and transcript/feature identifiers |
+| `Consequence` | Predicted consequence, such as missense_variant or intron_variant |
+| `Extra`-derived `SYMBOL` | Gene symbol |
+| `IMPACT` | VEP impact category (HIGH, MODERATE, LOW or MODIFIER) |
+| `HGVSc`, `HGVSp` | Coding-DNA and protein-level HGVS descriptions, when applicable |
+| `CLIN_SIG` | ClinVar clinical significance, when available |
+| `gnomADe_AF`, `gnomADg_AF`, `MAX_AF` | Population allele-frequency annotations, when available |
+| `SIFT`, `PolyPhen` | In-silico protein-effect predictions, when available |
+| `CANONICAL`, `MANE_SELECT` | Transcript-selection annotations, when available |
+
+Open the resulting CSV in LibreOffice Calc, Excel or load it with pandas:
+
+```python
+import pandas as pd
+
+variants = pd.read_csv("results/vep_complete_annotation.csv")
+print(variants.shape)
+print(variants.head())
+```
+
+**Transcript handling:** the output retains VEP transcript/consequence records. A single genomic variant can appear on multiple rows because it may overlap multiple transcripts. Do not remove duplicate positions blindly or select the first transcript arbitrarily. Review MANE Select/canonical transcript annotations and the disease-relevant transcript before clinical interpretation.
+
+**Contig and annotation QC:** compare the number of input variants with the number processed by VEP and inspect the VEP warnings file. Variants on unplaced or unsupported contigs may be skipped if their names/sequences do not match the installed cache or annotation resources. Resolve reference/cache/contig compatibility before assuming the output covers every input variant.
+
+**Clinical interpretation caution:** VEP consequence, SIFT, PolyPhen and population frequencies are annotation evidence, not a pathogenicity verdict. ClinVar assertions also require review of review status, condition, submitter evidence and variant representation. ACMG/AMP classification requires multiple evidence categories, phenotype and inheritance context, transcript review and expert assessment. This research workflow is not a validated clinical diagnostic pipeline.
+
 ## Important limitations
 
 - This is a learning / research workflow, not a validated clinical diagnostic pipeline.
