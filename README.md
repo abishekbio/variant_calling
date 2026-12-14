@@ -299,3 +299,75 @@ print(variants.head())
 
 **Author:** Abishek T  
 **Focus:** Human genomics · NGS · Germline variant discovery · Reproducible bioinformatics
+
+
+## Additional end-to-end example: SRR062635
+
+The repository also includes a second, self-contained demonstration script based on the `SRR062635` paired-end dataset:
+
+`scripts/07_srr062635_full_pipeline.sh`
+
+This is a separate sample workflow from the modular `HG00096 / SRR062634` workflow described above. Keep their input files, sample metadata and output directories separate.
+
+### Required input layout
+
+By default, the script expects:
+
+```text
+variant_calling/
+├── data/
+│   ├── SRR062635_1.fastq.gz
+│   └── SRR062635_2.fastq.gz
+├── reference/
+│   ├── hg38.fa
+│   ├── hg38.fa.fai
+│   ├── hg38.fa.bwt       # BWA index files must also be present
+│   └── Homo_sapiens_assembly38.dbsnp138.vcf
+├── scripts/
+│   └── 07_srr062635_full_pipeline.sh
+└── results/
+```
+
+The FASTA, its indexes, sequence dictionary and known-sites VCF must be compatible. The script expects the known-sites index alongside the VCF (GATK index formats are supported).
+
+### Required software
+
+In addition to FastQC, BWA, SAMtools and GATK, this workflow requires:
+
+- Ensembl VEP with an offline human GRCh38 cache under `~/.vep` (or set `VEP_CACHE`).
+- BCFtools with the `+split-vep` plugin available. A dedicated Conda environment can be used for BCFtools.
+
+### Run
+
+From the repository root:
+
+```bash
+chmod +x scripts/07_srr062635_full_pipeline.sh
+./scripts/07_srr062635_full_pipeline.sh
+```
+
+If VEP is not on `PATH`, provide its executable path:
+
+```bash
+VEP=/home/wellgenome/ensembl-vep/vep ./scripts/07_srr062635_full_pipeline.sh
+```
+
+The defaults can also be overridden with `PROJECT_DIR`, `SAMPLE`, `THREADS`, `JAVA_MEM`, `REF`, `KNOWN_SITES`, `VEP_CACHE`, `READ1` and `READ2`.
+
+### Outputs
+
+The script performs FastQC, BWA-MEM alignment, coordinate sorting, duplicate marking, BQSR, alignment metrics, GATK HaplotypeCaller in GVCF mode, genotyping, SNP/INDEL separation, site-level hard filtering, offline VEP annotation and headed TSV export.
+
+Key annotation tables:
+
+- `results/vep/annotated_snps_with_header.tsv`
+- `results/vep/annotated_indels_with_header.tsv`
+
+The TSV export contains selected VEP `CSQ` fields (24 columns). It expands transcript consequences into separate rows with `bcftools +split-vep -d`; therefore, the number of TSV rows can exceed the number of genomic variants.
+
+### Filtering and interpretation notes
+
+- The SNP and INDEL hard-filter thresholds in the script are illustrative starting points, not universal clinical thresholds. Review them against sequencing depth, assay characteristics and dataset-specific QC.
+- The script applies site-level filters. It deliberately does not use `grep` to remove genotype-filter tags; filtering VCF text with `grep -v` can corrupt headers or remove records incorrectly. Add a validated genotype-level filtering step only when its intended semantics are defined.
+- The pipeline does not call structural variants, CNVs, repeat expansions or mitochondrial variants. These require separate callers and analysis branches.
+- This is a learning/research demonstration. It has not been clinically validated and must not be used to make diagnostic or treatment decisions.
