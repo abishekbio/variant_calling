@@ -4,7 +4,7 @@
 # Runs FastQC -> BWA-MEM -> coordinate sort -> MarkDuplicates -> BQSR ->
 # HaplotypeCaller/GenotypeGVCFs -> SNP/INDEL filtering -> VEP -> TSV export.
 #
-# Run from any directory:
+# Run from the repository root:
 #   bash scripts/07_srr062635_full_pipeline.sh
 #
 # Override defaults with environment variables:
@@ -146,12 +146,12 @@ echo "STEP 8/9: VEP annotation (offline GRCh38 cache)"
 
 echo "STEP 9/9: Export selected VEP CSQ fields to headed TSV"
 bcftools +split-vep "${RESULTS_DIR}/vep/annotated_snps.vcf" \
-    -f '%CHROM\t%POS\t%ID\t%REF\t%ALT\t%QUAL\t%FILTER\t%SYMBOL\t%Gene\t%Consequence\t%IMPACT\t%Feature\t%BIOTYPE\t%HGVSc\t%HGVSp\t%CANONICAL\t%MANE_SELECT\t%SIFT\t%PolyPhen\t%gnomADe_AF\t%gnomADg_AF\t%MAX_AF\t%CLIN_SIG\t%PHENO\\n' -d \
+    -f '%CHROM\t%POS\t%ID\t%REF\t%ALT\t%QUAL\t%FILTER\t%SYMBOL\t%Gene\t%Consequence\t%IMPACT\t%Feature\t%BIOTYPE\t%HGVSc\t%HGVSp\t%CANONICAL\t%MANE_SELECT\t%SIFT\t%PolyPhen\t%gnomADe_AF\t%gnomADg_AF\t%MAX_AF\t%CLIN_SIG\t%PHENO\n' -d \
     | awk 'BEGIN {print "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tSYMBOL\tGene\tConsequence\tIMPACT\tFeature\tBIOTYPE\tHGVSc\tHGVSp\tCANONICAL\tMANE_SELECT\tSIFT\tPolyPhen\tgnomADe_AF\tgnomADg_AF\tMAX_AF\tCLIN_SIG\tPHENO"} {print}' \
     > "${RESULTS_DIR}/vep/annotated_snps_with_header.tsv"
 
 bcftools +split-vep "${RESULTS_DIR}/vep/annotated_indels.vcf" \
-    -f '%CHROM\t%POS\t%ID\t%REF\t%ALT\t%QUAL\t%FILTER\t%SYMBOL\t%Gene\t%Consequence\t%IMPACT\t%Feature\t%BIOTYPE\t%HGVSc\t%HGVSp\t%CANONICAL\t%MANE_SELECT\t%SIFT\t%PolyPhen\t%gnomADe_AF\t%gnomADg_AF\t%MAX_AF\t%CLIN_SIG\t%PHENO\\n' -d \
+    -f '%CHROM\t%POS\t%ID\t%REF\t%ALT\t%QUAL\t%FILTER\t%SYMBOL\t%Gene\t%Consequence\t%IMPACT\t%Feature\t%BIOTYPE\t%HGVSc\t%HGVSp\t%CANONICAL\t%MANE_SELECT\t%SIFT\t%PolyPhen\t%gnomADe_AF\t%gnomADg_AF\t%MAX_AF\t%CLIN_SIG\t%PHENO\n' -d \
     | awk 'BEGIN {print "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tSYMBOL\tGene\tConsequence\tIMPACT\tFeature\tBIOTYPE\tHGVSc\tHGVSp\tCANONICAL\tMANE_SELECT\tSIFT\tPolyPhen\tgnomADe_AF\tgnomADg_AF\tMAX_AF\tCLIN_SIG\tPHENO"} {print}' \
     > "${RESULTS_DIR}/vep/annotated_indels_with_header.tsv"
 
