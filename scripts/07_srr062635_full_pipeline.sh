@@ -15,7 +15,8 @@
 
 set -Eeuo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-$(pwd)}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="${PROJECT_DIR:-$(dirname "${SCRIPT_DIR}")}"
 SAMPLE="${SAMPLE:-SRR062635}"
 THREADS="${THREADS:-4}"
 JAVA_MEM="${JAVA_MEM:-3g}"
