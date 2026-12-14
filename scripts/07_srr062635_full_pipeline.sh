@@ -65,7 +65,7 @@ fastqc -t "${THREADS}" -o "${QC_DIR}" "${READ1}" "${READ2}"
 echo "STEP 2/9: BWA-MEM alignment and coordinate sorting"
 SORTED_BAM="${ALIGNED_DIR}/${SAMPLE}.sorted.bam"
 bwa mem -t "${THREADS}" \
-    -R "@RG\\tID:${SAMPLE}\\tSM:${SAMPLE}\\tPL:ILLUMINA" \
+    -R "@RG\tID:${SAMPLE}\tSM:${SAMPLE}\tPL:ILLUMINA" \
     "${REF}" "${READ1}" "${READ2}" \
     | samtools sort -@ "${THREADS}" -o "${SORTED_BAM}" -
 samtools index "${SORTED_BAM}"
@@ -145,13 +145,13 @@ echo "STEP 8/9: VEP annotation (offline GRCh38 cache)"
 
 echo "STEP 9/9: Export selected VEP CSQ fields to headed TSV"
 bcftools +split-vep "${RESULTS_DIR}/vep/annotated_snps.vcf" \
-    -f '%CHROM\\t%POS\\t%ID\\t%REF\\t%ALT\\t%QUAL\\t%FILTER\\t%SYMBOL\\t%Gene\\t%Consequence\\t%IMPACT\\t%Feature\\t%BIOTYPE\\t%HGVSc\\t%HGVSp\\t%CANONICAL\\t%MANE_SELECT\\t%SIFT\\t%PolyPhen\\t%gnomADe_AF\\t%gnomADg_AF\\t%MAX_AF\\t%CLIN_SIG\\t%PHENO\\n' -d \
-    | awk 'BEGIN {print "CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tSYMBOL\\tGene\\tConsequence\\tIMPACT\\tFeature\\tBIOTYPE\\tHGVSc\\tHGVSp\\tCANONICAL\\tMANE_SELECT\\tSIFT\\tPolyPhen\\tgnomADe_AF\\tgnomADg_AF\\tMAX_AF\\tCLIN_SIG\\tPHENO"} {print}' \
+    -f '%CHROM\t%POS\t%ID\t%REF\t%ALT\t%QUAL\t%FILTER\t%SYMBOL\t%Gene\t%Consequence\t%IMPACT\t%Feature\t%BIOTYPE\t%HGVSc\t%HGVSp\t%CANONICAL\t%MANE_SELECT\t%SIFT\t%PolyPhen\t%gnomADe_AF\t%gnomADg_AF\t%MAX_AF\t%CLIN_SIG\t%PHENO\\n' -d \
+    | awk 'BEGIN {print "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tSYMBOL\tGene\tConsequence\tIMPACT\tFeature\tBIOTYPE\tHGVSc\tHGVSp\tCANONICAL\tMANE_SELECT\tSIFT\tPolyPhen\tgnomADe_AF\tgnomADg_AF\tMAX_AF\tCLIN_SIG\tPHENO"} {print}' \
     > "${RESULTS_DIR}/vep/annotated_snps_with_header.tsv"
 
 bcftools +split-vep "${RESULTS_DIR}/vep/annotated_indels.vcf" \
-    -f '%CHROM\\t%POS\\t%ID\\t%REF\\t%ALT\\t%QUAL\\t%FILTER\\t%SYMBOL\\t%Gene\\t%Consequence\\t%IMPACT\\t%Feature\\t%BIOTYPE\\t%HGVSc\\t%HGVSp\\t%CANONICAL\\t%MANE_SELECT\\t%SIFT\\t%PolyPhen\\t%gnomADe_AF\\t%gnomADg_AF\\t%MAX_AF\\t%CLIN_SIG\\t%PHENO\\n' -d \
-    | awk 'BEGIN {print "CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tSYMBOL\\tGene\\tConsequence\\tIMPACT\\tFeature\\tBIOTYPE\\tHGVSc\\tHGVSp\\tCANONICAL\\tMANE_SELECT\\tSIFT\\tPolyPhen\\tgnomADe_AF\\tgnomADg_AF\\tMAX_AF\\tCLIN_SIG\\tPHENO"} {print}' \
+    -f '%CHROM\t%POS\t%ID\t%REF\t%ALT\t%QUAL\t%FILTER\t%SYMBOL\t%Gene\t%Consequence\t%IMPACT\t%Feature\t%BIOTYPE\t%HGVSc\t%HGVSp\t%CANONICAL\t%MANE_SELECT\t%SIFT\t%PolyPhen\t%gnomADe_AF\t%gnomADg_AF\t%MAX_AF\t%CLIN_SIG\t%PHENO\\n' -d \
+    | awk 'BEGIN {print "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tSYMBOL\tGene\tConsequence\tIMPACT\tFeature\tBIOTYPE\tHGVSc\tHGVSp\tCANONICAL\tMANE_SELECT\tSIFT\tPolyPhen\tgnomADe_AF\tgnomADg_AF\tMAX_AF\tCLIN_SIG\tPHENO"} {print}' \
     > "${RESULTS_DIR}/vep/annotated_indels_with_header.tsv"
 
 echo "Variant counts:"
